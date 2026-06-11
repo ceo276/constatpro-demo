@@ -1,0 +1,1076 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>ConstatPro — Démo interactive</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Spectral:wght@500;600&family=Hanken+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.26.4/babel.min.js"></script>
+<style>
+:root{
+  /* Papier & encre */
+  --paper:      oklch(0.974 0.006 82);
+  --paper-2:    oklch(0.955 0.009 80);
+  --card:       oklch(0.995 0.003 86);
+  --ink:        oklch(0.265 0.016 52);
+  --ink-soft:   oklch(0.44 0.014 50);
+  --ink-faint:  oklch(0.60 0.012 58);
+  --line:       oklch(0.885 0.009 76);
+  --line-soft:  oklch(0.925 0.007 78);
+
+  /* Bronze â couleur signature (sceau, accents, sÃ©lection) */
+  --gold:       oklch(0.655 0.085 74);
+  --gold-deep:  oklch(0.515 0.078 68);
+  --gold-bg:    oklch(0.955 0.028 80);
+  --gold-line:  oklch(0.86 0.05 78);
+
+  /* Ãtats */
+  --green:      oklch(0.55 0.085 156);
+  --green-deep: oklch(0.43 0.07 156);
+  --green-bg:   oklch(0.955 0.032 156);
+  --red:        oklch(0.555 0.14 26);
+  --red-deep:   oklch(0.46 0.14 27);
+  --red-bg:     oklch(0.955 0.038 32);
+
+  --shadow-sm: 0 1px 2px oklch(0.3 0.02 60 / 0.06), 0 1px 3px oklch(0.3 0.02 60 / 0.05);
+  --shadow-md: 0 4px 14px oklch(0.3 0.02 60 / 0.08), 0 2px 6px oklch(0.3 0.02 60 / 0.05);
+  --shadow-lg: 0 18px 48px oklch(0.28 0.02 60 / 0.18), 0 6px 16px oklch(0.28 0.02 60 / 0.10);
+
+  --r-sm: 10px;
+  --r-md: 16px;
+  --r-lg: 22px;
+  --r-xl: 28px;
+
+  --serif: "Spectral", Georgia, serif;
+  --sans:  "Hanken Grotesk", system-ui, sans-serif;
+  --mono:  "IBM Plex Mono", ui-monospace, monospace;
+}
+
+*{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+html,body{ margin:0; padding:0; }
+
+body{
+  font-family:var(--sans);
+  background:
+    radial-gradient(1200px 800px at 50% -10%, oklch(0.3 0.02 60 / 0.05), transparent 60%),
+    oklch(0.86 0.01 75);
+  color:var(--ink);
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+  min-height:100vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:24px 0;
+}
+
+/* ---------- Cadre tÃ©lÃ©phone ---------- */
+.stage{ display:flex; flex-direction:column; align-items:center; gap:14px; }
+.device{
+  width:402px;
+  height:858px;
+  background:var(--paper);
+  border-radius:46px;
+  box-shadow:
+    0 0 0 11px oklch(0.20 0.012 60),
+    0 0 0 13px oklch(0.32 0.012 60),
+    var(--shadow-lg);
+  position:relative;
+  overflow:hidden;
+  display:flex;
+  flex-direction:column;
+}
+.device__notch{
+  position:absolute; top:11px; left:50%; transform:translateX(-50%);
+  width:122px; height:30px; background:oklch(0.18 0.012 60);
+  border-radius:0 0 18px 18px; z-index:120;
+}
+.statusbar{
+  height:50px; flex:0 0 50px; display:flex; align-items:flex-end;
+  justify-content:space-between; padding:0 26px 7px;
+  font-size:14px; font-weight:600; color:var(--ink);
+  position:relative; z-index:80; letter-spacing:0.01em;
+}
+.statusbar__r{ display:flex; align-items:center; gap:6px; }
+
+.screen{ flex:1 1 auto; position:relative; overflow:hidden; display:flex; flex-direction:column; }
+.scroll{ flex:1 1 auto; overflow-y:auto; overflow-x:hidden; scrollbar-width:none; }
+.scroll::-webkit-scrollbar{ display:none; }
+
+.device__caption{
+  font-family:var(--mono); font-size:11px; letter-spacing:0.08em;
+  text-transform:uppercase; color:oklch(0.42 0.01 70);
+}
+
+/* ---------- Typo ---------- */
+h1,h2,h3,h4{ margin:0; font-family:var(--serif); font-weight:600; letter-spacing:-0.01em; }
+p{ margin:0; }
+
+.eyebrow{
+  font-family:var(--mono); font-size:10.5px; letter-spacing:0.16em;
+  text-transform:uppercase; color:var(--ink-faint); font-weight:500;
+}
+.mono{ font-family:var(--mono); }
+
+/* ---------- Boutons ---------- */
+.btn{
+  font-family:var(--sans); font-weight:600; font-size:16px;
+  border:none; border-radius:var(--r-md); padding:16px 20px;
+  display:inline-flex; align-items:center; justify-content:center; gap:10px;
+  cursor:pointer; transition:transform .12s ease, background .18s ease, box-shadow .18s ease;
+  width:100%; min-height:54px;
+}
+.btn:active{ transform:scale(0.975); }
+.btn--primary{ background:var(--ink); color:var(--paper); box-shadow:var(--shadow-sm); }
+.btn--primary:active{ background:oklch(0.22 0.016 52); }
+.btn--gold{ background:var(--gold-deep); color:oklch(0.99 0.01 80); box-shadow:0 6px 18px oklch(0.5 0.08 70 / 0.3); }
+.btn--ghost{ background:transparent; color:var(--ink-soft); box-shadow:inset 0 0 0 1.5px var(--line); }
+.btn--quiet{ background:var(--paper-2); color:var(--ink-soft); }
+.btn--danger{ background:var(--red-deep); color:oklch(0.99 0.01 30); }
+.btn:disabled{ opacity:0.4; cursor:not-allowed; }
+
+.btn-row{ display:flex; gap:12px; }
+
+/* ---------- Cartes ---------- */
+.card{
+  background:var(--card); border-radius:var(--r-lg);
+  box-shadow:var(--shadow-sm); border:1px solid var(--line-soft);
+}
+
+/* ---------- Switch / interrupteur ---------- */
+.switch{
+  position:relative; width:52px; height:31px; flex:0 0 52px;
+  border-radius:999px; background:var(--line); cursor:pointer;
+  transition:background .2s ease;
+}
+.switch[data-on="true"]{ background:var(--green); }
+.switch__knob{
+  position:absolute; top:3px; left:3px; width:25px; height:25px;
+  border-radius:50%; background:#fff; box-shadow:var(--shadow-sm);
+  transition:transform .2s cubic-bezier(.3,1.4,.5,1);
+}
+.switch[data-on="true"] .switch__knob{ transform:translateX(21px); }
+
+/* ---------- Checkbox ---------- */
+.check{
+  display:flex; align-items:center; gap:13px; padding:14px 4px;
+  cursor:pointer; user-select:none;
+}
+.check__box{
+  width:26px; height:26px; flex:0 0 26px; border-radius:8px;
+  border:2px solid var(--line); background:var(--card);
+  display:flex; align-items:center; justify-content:center;
+  transition:all .15s ease;
+}
+.check[data-on="true"] .check__box{ background:var(--gold-deep); border-color:var(--gold-deep); }
+.check__box svg{ opacity:0; transform:scale(.5); transition:all .15s ease; }
+.check[data-on="true"] .check__box svg{ opacity:1; transform:scale(1); }
+.check__label{ font-size:15.5px; color:var(--ink); line-height:1.3; }
+
+/* ---------- Badges de statut ---------- */
+.badge{
+  display:inline-flex; align-items:center; gap:6px;
+  font-size:12px; font-weight:600; padding:5px 10px; border-radius:999px;
+  letter-spacing:0.01em;
+}
+.badge--green{ background:var(--green-bg); color:var(--green-deep); }
+.badge--red{ background:var(--red-bg); color:var(--red-deep); }
+.badge--draft{ background:var(--paper-2); color:var(--ink-faint); }
+.badge__dot{ width:7px; height:7px; border-radius:50%; background:currentColor; }
+
+/* ---------- Barre de progression (Ã©tapes) ---------- */
+.steps{ display:flex; gap:6px; padding:0 22px; }
+.steps__seg{ flex:1; height:4px; border-radius:999px; background:var(--line); overflow:hidden; }
+.steps__seg i{ display:block; height:100%; width:0; background:var(--gold-deep); transition:width .4s ease; }
+.steps__seg[data-state="done"] i{ width:100%; }
+.steps__seg[data-state="active"] i{ width:100%; background:var(--gold); }
+
+/* ---------- Champs ---------- */
+.field{ display:flex; flex-direction:column; gap:7px; }
+.field__label{ font-size:13px; font-weight:600; color:var(--ink-soft); }
+.input, .textarea{
+  font-family:var(--sans); font-size:16px; color:var(--ink);
+  background:var(--card); border:1.5px solid var(--line);
+  border-radius:var(--r-sm); padding:13px 14px; width:100%;
+  transition:border-color .15s ease;
+}
+.input:focus, .textarea:focus{ outline:none; border-color:var(--gold); }
+.textarea{ resize:none; line-height:1.45; }
+
+/* ---------- Alerte ---------- */
+.alert{
+  background:var(--red-bg); border:1.5px solid oklch(0.78 0.09 30);
+  border-radius:var(--r-md); padding:16px; display:flex; gap:13px;
+  animation:alertIn .3s ease;
+}
+@keyframes alertIn{ from{ opacity:0; transform:translateY(-6px); } to{ opacity:1; transform:none; } }
+
+/* ---------- Onde vocale ---------- */
+.wave{ display:flex; align-items:center; gap:3px; height:34px; }
+.wave i{
+  width:3px; border-radius:999px; background:var(--gold-deep);
+  animation:wavep .9s ease-in-out infinite;
+}
+@keyframes wavep{ 0%,100%{ height:6px; } 50%{ height:30px; } }
+
+/* ---------- Sceau / cachet ---------- */
+.seal-wrap{ position:relative; display:flex; align-items:center; justify-content:center; }
+
+@keyframes sealStamp{
+  0%{ transform:scale(2.4) rotate(-14deg); opacity:0; }
+  55%{ transform:scale(0.92) rotate(-6deg); opacity:1; }
+  70%{ transform:scale(1.04) rotate(-6deg); }
+  100%{ transform:scale(1) rotate(-6deg); opacity:1; }
+}
+@keyframes ringPulse{
+  0%{ transform:scale(0.6); opacity:0.6; }
+  100%{ transform:scale(2.2); opacity:0; }
+}
+
+/* ---------- Overlay scellement ---------- */
+.sealing{
+  position:absolute; inset:0; z-index:200;
+  background:radial-gradient(120% 90% at 50% 30%, oklch(0.32 0.018 58), oklch(0.20 0.014 56));
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  gap:26px; padding:40px; text-align:center;
+  animation:fadeIn .35s ease;
+}
+@keyframes fadeIn{ from{ opacity:0; } to{ opacity:1; } }
+
+/* ---------- Animations entrÃ©e ---------- */
+@keyframes riseIn{ from{ transform:translateY(9px); } to{ transform:translateY(0); } }
+.rise{ animation:riseIn .4s ease; }
+
+@media (prefers-reduced-motion: reduce){
+  *{ animation-duration:.001s !important; }
+}
+
+@media (max-width: 520px){
+  body{ display:block; background:var(--paper); }
+  .stage{ gap:0; }
+  .device{
+    width:100%; height:100dvh; border-radius:0; box-shadow:none;
+  }
+  .device__notch{ display:none; }
+  .statusbar{ display:none; }
+  .device__caption{ display:none; }
+  .screen{ padding-top:max(10px, env(safe-area-inset-top)); }
+}
+
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+// Données 100 % fictives — ConstatPro DÉMO
+window.SEED_DOSSIERS = [
+  {
+    id: "d1", nom: "Marguerite Lefèvre", age: 88, sexe: "F",
+    lieu: "EHPAD", lieuDetail: "Résidence Les Tilleuls · Ch. 214",
+    statut: "certifie",
+    sealAt: "2026-06-10 06:42",
+    empreinte: "SC-2026-0610-9C2D",
+    appelant: "EHPAD",
+  },
+  {
+    id: "d2", nom: "André Caron", age: 79, sexe: "H",
+    lieu: "Domicile", lieuDetail: "14 rue des Capucines",
+    statut: "refus",
+    sealAt: "2026-06-09 23:18",
+    empreinte: "SC-2026-0609-1F77",
+    appelant: "Famille",
+    note: "Obstacle médico-légal — SAMU & forces de l'ordre tracés",
+  },
+  {
+    id: "d3", nom: "Jeanne Vasseur", age: 91, sexe: "F",
+    lieu: "Domicile", lieuDetail: "3 impasse du Lavoir",
+    statut: "certifie",
+    sealAt: "2026-06-08 14:05",
+    empreinte: "SC-2026-0608-B430",
+    appelant: "Médecin traitant",
+  },
+  {
+    id: "d4", nom: "Henri Dubreuil", age: 84, sexe: "H",
+    lieu: "EHPAD", lieuDetail: "Maison Bellevue · Ch. 07",
+    statut: "brouillon",
+    sealAt: null,
+    empreinte: null,
+    appelant: "EHPAD",
+  },
+  {
+    id: "d5", nom: "Suzanne Mercier", age: 95, sexe: "F",
+    lieu: "Domicile", lieuDetail: "27 av. du Général Leclerc",
+    statut: "certifie",
+    sealAt: "2026-06-05 09:30",
+    empreinte: "SC-2026-0605-7A19",
+    appelant: "Famille",
+  },
+];
+
+// Transcription d'exemple (simulation dictée)
+window.DICTEE_EXEMPLE =
+  "Appel reçu de la fille de la patiente, présente sur place. Patiente retrouvée allongée " +
+  "dans son lit, paisible. Pas de signe de lutte ni de traumatisme apparent. " +
+  "Antécédents d'insuffisance cardiaque connus, suivie par le Dr Lambert.";
+
+</script>
+<script type="text/babel" data-presets="react">
+/* global React */
+const { useState, useEffect, useRef } = React;
+
+/* ---------- Icônes (simples, traits) ---------- */
+function Icon({ name, size = 22, stroke = 1.8, color = "currentColor" }) {
+  const p = { width: size, height: size, viewBox: "0 0 24 24", fill: "none",
+    stroke: color, strokeWidth: stroke, strokeLinecap: "round", strokeLinejoin: "round" };
+  const paths = {
+    check:    <polyline points="4 12.5 9.5 18 20 6.5" />,
+    plus:     <g><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></g>,
+    chevR:    <polyline points="9 6 15 12 9 18" />,
+    chevL:    <polyline points="15 6 9 12 15 18" />,
+    mic:      <g><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><line x1="12" y1="18" x2="12" y2="21"/></g>,
+    clock:    <g><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></g>,
+    home:     <g><circle cx="12" cy="9" r="3.4"/><path d="M5 6h14v13H5z"/></g>,
+    shield:   <path d="M12 3l7 3v5c0 4.6-3 8-7 10-4-2-7-5.4-7-10V6z" />,
+    alert:    <g><path d="M12 3l9.5 16.5H2.5z"/><line x1="12" y1="9.5" x2="12" y2="14"/><circle cx="12" cy="17" r="0.6" fill="currentColor"/></g>,
+    phone:    <path d="M5 4h3.5l1.5 4-2 1.5a11 11 0 0 0 5 5l1.5-2 4 1.5V19a2 2 0 0 1-2 2A15 15 0 0 1 4 6a2 2 0 0 1 1-2z"/>,
+    seal:     <g><circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="3.2"/></g>,
+    lock:     <g><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></g>,
+    doc:      <g><path d="M7 3h7l4 4v14H7z"/><polyline points="14 3 14 7 18 7"/></g>,
+    pen:      <path d="M4 20l4-1 10-10-3-3L5 16z"/>,
+    user:     <g><circle cx="12" cy="8" r="3.6"/><path d="M5 20c0-3.6 3-6 7-6s7 2.4 7 6"/></g>,
+    map:      <g><path d="M12 21s-6.5-5.5-6.5-10a6.5 6.5 0 0 1 13 0c0 4.5-6.5 10-6.5 10z"/><circle cx="12" cy="11" r="2.2"/></g>,
+  };
+  return <svg {...p}>{paths[name]}</svg>;
+}
+
+/* ---------- Interrupteur ---------- */
+function Switch({ on, onChange }) {
+  return (
+    <div className="switch" data-on={on} onClick={() => onChange(!on)} role="switch" aria-checked={on}>
+      <div className="switch__knob" />
+    </div>
+  );
+}
+
+/* ---------- Case à cocher ---------- */
+function Check({ on, onChange, label }) {
+  return (
+    <div className="check" data-on={on} onClick={() => onChange(!on)} role="checkbox" aria-checked={on}>
+      <div className="check__box"><Icon name="check" size={17} stroke={2.6} color="#fff" /></div>
+      <div className="check__label">{label}</div>
+    </div>
+  );
+}
+
+/* ---------- Badge de statut ---------- */
+function StatusBadge({ statut }) {
+  if (statut === "certifie") return <span className="badge badge--green"><span className="badge__dot" />Certifié</span>;
+  if (statut === "refus")    return <span className="badge badge--red"><span className="badge__dot" />Refus · OML</span>;
+  return <span className="badge badge--draft"><span className="badge__dot" />Brouillon</span>;
+}
+
+/* ---------- Onde vocale animée ---------- */
+function Waveform({ active }) {
+  const bars = 28;
+  return (
+    <div className="wave" aria-hidden="true">
+      {Array.from({ length: bars }).map((_, i) => (
+        <i key={i} style={{
+          animationPlayState: active ? "running" : "paused",
+          animationDelay: `${(i % 9) * 0.08}s`,
+          height: active ? undefined : "6px",
+          opacity: active ? 1 : 0.3,
+        }} />
+      ))}
+    </div>
+  );
+}
+
+/* ---------- Barre d'étapes ---------- */
+function StepBar({ step, total }) {
+  return (
+    <div className="steps">
+      {Array.from({ length: total }).map((_, i) => {
+        const state = i < step ? "done" : i === step ? "active" : "todo";
+        return <div key={i} className="steps__seg" data-state={state}><i /></div>;
+      })}
+    </div>
+  );
+}
+
+/* ---------- Sceau (cachet) ---------- */
+function Seal({ size = 168, empreinte, stamping = false }) {
+  const r = size / 2;
+  const cr = r - 14;            // rayon du texte circulaire
+  const text = "· CONSTATPRO · ARCHIVE SCELLÉE · COFFRE CHIFFRÉ · CONSERVÉ JUSQU'EN 2046 ";
+  return (
+    <div className="seal-wrap" style={{ width: size, height: size }}>
+      <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`}
+        style={{ animation: stamping ? "sealStamp 0.85s cubic-bezier(.2,.8,.2,1) both" : "none",
+                 transform: stamping ? undefined : "rotate(-6deg)" }}>
+        <defs>
+          <radialGradient id="sealG" cx="42%" cy="38%">
+            <stop offset="0%" stopColor="oklch(0.74 0.09 75)" />
+            <stop offset="60%" stopColor="oklch(0.62 0.085 72)" />
+            <stop offset="100%" stopColor="oklch(0.48 0.07 66)" />
+          </radialGradient>
+          <path id="sealCircle" d={`M ${r},${r} m -${cr},0 a ${cr},${cr} 0 1,1 ${cr*2},0 a ${cr},${cr} 0 1,1 -${cr*2},0`} />
+        </defs>
+        <circle cx={r} cy={r} r={r-2} fill="url(#sealG)" />
+        <circle cx={r} cy={r} r={r-6} fill="none" stroke="oklch(0.42 0.06 66)" strokeWidth="1" strokeDasharray="2 3" opacity="0.6" />
+        <circle cx={r} cy={r} r={r-13} fill="none" stroke="oklch(0.99 0.02 80 / 0.5)" strokeWidth="1.2" />
+        <text fontFamily="'IBM Plex Mono', monospace" fontSize={size*0.052} fontWeight="600"
+          fill="oklch(0.99 0.02 80 / 0.9)" letterSpacing="1.5">
+          <textPath href="#sealCircle" startOffset="0%">{text}</textPath>
+        </text>
+        {/* étoile / emblème central */}
+        <g transform={`translate(${r},${r})`}>
+          <circle r={size*0.22} fill="none" stroke="oklch(0.99 0.02 80 / 0.55)" strokeWidth="1.4" />
+          <path d="M0,-13 L3,-4 L12,-4 L5,2 L8,11 L0,5 L-8,11 L-5,2 L-12,-4 L-3,-4 Z"
+            fill="oklch(0.99 0.03 80 / 0.92)" transform={`scale(${size/168})`} />
+        </g>
+      </svg>
+      {empreinte && (
+        <div className="mono" style={{ position:"absolute", bottom:-26, fontSize:11,
+          letterSpacing:"0.1em", color:"oklch(0.86 0.05 80)" }}>{empreinte}</div>
+      )}
+    </div>
+  );
+}
+
+Object.assign(window, { Icon, Switch, Check, StatusBadge, Waveform, StepBar, Seal });
+
+</script>
+<script type="text/babel" data-presets="react">
+/* global React, Icon, StatusBadge */
+const { useMemo: useMemoHome } = React;
+
+function Stat({ value, label, hint }) {
+  return (
+    <div style={{ flex:1, padding:"16px 16px 15px" }}>
+      <div style={{ fontFamily:"var(--serif)", fontSize:38, lineHeight:1, fontWeight:600, color:"var(--ink)" }}>{value}</div>
+      <div style={{ fontSize:13, fontWeight:600, color:"var(--ink-soft)", marginTop:8 }}>{label}</div>
+      {hint && <div style={{ fontSize:11.5, color:"var(--ink-faint)", marginTop:3, lineHeight:1.35 }}>{hint}</div>}
+    </div>
+  );
+}
+
+function DossierCard({ d, onClick }) {
+  const initials = d.nom.split(" ").map(s=>s[0]).slice(0,2).join("");
+  return (
+    <div className="card rise" onClick={onClick} style={{ padding:"16px 16px 14px", cursor:"pointer" }}>
+      <div style={{ display:"flex", gap:13, alignItems:"flex-start" }}>
+        <div style={{ width:44, height:44, flex:"0 0 44px", borderRadius:13, background:"var(--gold-bg)",
+          display:"flex", alignItems:"center", justifyContent:"center", fontFamily:"var(--serif)",
+          fontWeight:600, fontSize:16, color:"var(--gold-deep)" }}>{initials}</div>
+        <div style={{ flex:1, minWidth:0 }}>
+          <div style={{ display:"flex", justifyContent:"space-between", alignItems:"flex-start", gap:8 }}>
+            <div style={{ fontSize:16.5, fontWeight:700, color:"var(--ink)", lineHeight:1.28 }}>
+              {d.nom} <span style={{ fontWeight:500, color:"var(--ink-faint)", whiteSpace:"nowrap" }}>· {d.age} ans</span>
+            </div>
+          </div>
+          <div style={{ display:"flex", alignItems:"center", gap:6, marginTop:5, fontSize:13, color:"var(--ink-soft)" }}>
+            <Icon name={d.lieu === "EHPAD" ? "home" : "map"} size={14} stroke={1.7} />
+            <span>{d.lieu} · {d.lieuDetail}</span>
+          </div>
+        </div>
+      </div>
+
+      <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", marginTop:13 }}>
+        <StatusBadge statut={d.statut} />
+        {d.statut !== "brouillon" ? (
+          <div style={{ textAlign:"right" }}>
+            <div className="mono" style={{ fontSize:11, color:"var(--ink-soft)", letterSpacing:"0.04em" }}>{d.empreinte}</div>
+            <div style={{ fontSize:10.5, color:"var(--ink-faint)", marginTop:1 }}>Scellé le {d.sealAt}</div>
+          </div>
+        ) : (
+          <div style={{ fontSize:11.5, color:"var(--ink-faint)" }}>Non scellé</div>
+        )}
+      </div>
+
+      {d.note && (
+        <div style={{ marginTop:11, fontSize:12, color:"var(--red-deep)", background:"var(--red-bg)",
+          borderRadius:9, padding:"8px 10px", lineHeight:1.35 }}>{d.note}</div>
+      )}
+
+      {d.statut !== "brouillon" && (
+        <div style={{ marginTop:11, paddingTop:10, borderTop:"1px solid var(--line-soft)",
+          display:"flex", alignItems:"center", gap:6, fontSize:11.5, color:"var(--ink-faint)" }}>
+          <Icon name="lock" size={13} stroke={1.7} />
+          <span>Coffre chiffré · conservé jusqu'en <b style={{ color:"var(--ink-soft)" }}>2046</b></span>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function Home({ dossiers, onNew, onOpen }) {
+  const archivesAnnee = dossiers.filter(d => d.statut !== "brouillon").length + 23;
+  const semaine = dossiers.filter(d => d.statut !== "brouillon" && d.sealAt && d.sealAt >= "2026-06-08").length;
+
+  return (
+    <div className="screen">
+      <div className="scroll" style={{ padding:"4px 18px 120px" }}>
+
+        {/* En-tête */}
+        <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", padding:"6px 2px 16px" }}>
+          <div style={{ display:"flex", alignItems:"center", gap:10 }}>
+            <div style={{ width:38, height:38, borderRadius:11, background:"var(--ink)",
+              display:"flex", alignItems:"center", justifyContent:"center" }}>
+              <Icon name="shield" size={21} color="var(--gold)" stroke={1.6} />
+            </div>
+            <div>
+              <div style={{ fontFamily:"var(--serif)", fontSize:20, fontWeight:600, lineHeight:1, letterSpacing:"-0.02em" }}>
+                ConstatPro</div>
+              <div className="eyebrow" style={{ marginTop:3 }}>Coffre-fort juridique</div>
+            </div>
+          </div>
+          <span className="badge badge--draft" style={{ fontSize:10, letterSpacing:"0.04em" }}>
+            <span className="badge__dot" style={{ background:"var(--gold-deep)" }} />DÉMO · fictif</span>
+        </div>
+
+        {/* Stats */}
+        <div className="card" style={{ display:"flex", marginBottom:10, overflow:"hidden" }}>
+          <Stat value={archivesAnnee} label="Constats archivés" hint="en 2026" />
+          <div style={{ width:1, background:"var(--line-soft)" }} />
+          <Stat value={semaine} label="Cette semaine" hint="→ déclaration ARS" />
+        </div>
+
+        {/* Rappel ARS */}
+        <div style={{ display:"flex", alignItems:"center", gap:9, padding:"11px 14px", marginBottom:22,
+          background:"var(--gold-bg)", border:"1px solid var(--gold-line)", borderRadius:12 }}>
+          <Icon name="clock" size={17} color="var(--gold-deep)" stroke={1.8} />
+          <div style={{ fontSize:12.5, color:"var(--ink-soft)", lineHeight:1.35 }}>
+            Déclaration hebdomadaire à l'ARS — <b style={{ color:"var(--ink)" }}>échéance dimanche</b>
+          </div>
+        </div>
+
+        {/* Liste */}
+        <div style={{ display:"flex", alignItems:"baseline", justifyContent:"space-between", marginBottom:12, padding:"0 2px" }}>
+          <h2 style={{ fontSize:17 }}>Dossiers récents</h2>
+          <span style={{ fontSize:12.5, color:"var(--ink-faint)" }}>{dossiers.length} dossiers</span>
+        </div>
+
+        <div style={{ display:"flex", flexDirection:"column", gap:12 }}>
+          {dossiers.map(d => <DossierCard key={d.id} d={d} onClick={() => onOpen(d)} />)}
+        </div>
+
+        <div style={{ textAlign:"center", marginTop:26, fontSize:11, color:"var(--ink-faint)", lineHeight:1.5, padding:"0 12px" }}>
+          Données 100 % fictives · maquette de démonstration.<br/>
+          Le certificat légal reste saisi dans l'outil officiel <b>CertDc</b>.
+        </div>
+      </div>
+
+      {/* FAB */}
+      <div style={{ position:"absolute", left:18, right:18, bottom:18, zIndex:60 }}>
+        <button className="btn btn--gold" onClick={onNew} style={{ boxShadow:"0 10px 30px oklch(0.5 0.08 70 / 0.36)" }}>
+          <Icon name="plus" size={20} stroke={2.4} />Nouveau constat de décès
+        </button>
+      </div>
+      <div style={{ position:"absolute", left:0, right:0, bottom:0, height:96, zIndex:40, pointerEvents:"none",
+        background:"linear-gradient(transparent, var(--paper) 62%)" }} />
+    </div>
+  );
+}
+
+Object.assign(window, { Home });
+
+</script>
+<script type="text/babel" data-presets="react">
+/* global React, Icon, Switch, Check, Waveform, StepBar, DICTEE_EXEMPLE */
+const { useState: useS, useRef: useR, useEffect: useE } = React;
+
+const STEP_TITLES = [
+  ["Champ de compétence", "Étape 1 sur 6"],
+  ["Identité & contexte", "Étape 2 sur 6"],
+  ["Examen clinique", "Étape 3 sur 6"],
+  ["Datation du décès", "Étape 4 sur 6"],
+  ["Décision", "Étape 5 sur 6"],
+  ["Transmissions & scellement", "Étape 6 sur 6"],
+];
+
+function nowHM() {
+  const d = new Date();
+  return `${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`;
+}
+
+/* ---------- Composants de champ ---------- */
+function Field({ label, children }) {
+  return <div className="field"><div className="field__label">{label}</div>{children}</div>;
+}
+
+function ChipGroup({ options, value, onChange }) {
+  return (
+    <div style={{ display:"flex", flexWrap:"wrap", gap:8 }}>
+      {options.map(o => {
+        const on = value === o;
+        return (
+          <button key={o} onClick={() => onChange(o)} style={{
+            fontFamily:"var(--sans)", fontSize:14, fontWeight:600, cursor:"pointer",
+            padding:"10px 14px", borderRadius:999, border:"1.5px solid",
+            borderColor: on ? "var(--gold-deep)" : "var(--line)",
+            background: on ? "var(--gold-deep)" : "var(--card)",
+            color: on ? "#fff" : "var(--ink-soft)", transition:"all .15s ease",
+          }}>{o}</button>
+        );
+      })}
+    </div>
+  );
+}
+
+/* ============ ÉTAPE 1 — Compétence ============ */
+function StepCompetence({ data, set }) {
+  const items = [
+    ["majeur", "Personne majeure", "Le défunt est âgé de 18 ans ou plus."],
+    ["lieu", "Lieu autorisé", "Ni voie publique, ni lieu public ouvert."],
+    ["nonSuspect", "Aucun contexte suspect", "Pas de signe de mort violente ou douteuse."],
+  ];
+  const blocked = !data.majeur || !data.lieu || !data.nonSuspect;
+  return (
+    <div style={{ display:"flex", flexDirection:"column", gap:14 }}>
+      <p style={{ fontSize:14, color:"var(--ink-soft)", lineHeight:1.5 }}>
+        Confirmez que les trois conditions sont réunies avant d'examiner le défunt.
+      </p>
+      <div className="card" style={{ overflow:"hidden" }}>
+        {items.map(([k, t, sub], i) => (
+          <div key={k} style={{ display:"flex", alignItems:"center", gap:14, padding:"16px 16px",
+            borderTop: i ? "1px solid var(--line-soft)" : "none" }}>
+            <div style={{ flex:1 }}>
+              <div style={{ fontSize:15.5, fontWeight:700, color:"var(--ink)" }}>{t}</div>
+              <div style={{ fontSize:12.5, color:"var(--ink-faint)", marginTop:2, lineHeight:1.35 }}>{sub}</div>
+            </div>
+            <Switch on={data[k]} onChange={v => set(k, v)} />
+          </div>
+        ))}
+      </div>
+      {blocked && (
+        <div className="alert">
+          <Icon name="alert" size={24} color="var(--red-deep)" stroke={1.9} />
+          <div>
+            <div style={{ fontWeight:700, fontSize:15, color:"var(--red-deep)" }}>Ne pas certifier</div>
+            <ul style={{ margin:"7px 0 0", paddingLeft:18, fontSize:13, color:"var(--ink-soft)", lineHeight:1.6 }}>
+              <li>Appeler le <b>15</b> (SAMU)</li>
+              <li>Préserver la scène en l'état</li>
+              <li>Tracer le refus dans ce dossier</li>
+            </ul>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ============ ÉTAPE 2 — Identité & contexte ============ */
+function StepIdentite({ data, set }) {
+  const [rec, setRec] = useS(false);
+  const timer = useR(null);
+  useE(() => () => clearTimeout(timer.current), []);
+
+  function toggleRec() {
+    if (rec) { clearTimeout(timer.current); setRec(false); return; }
+    setRec(true);
+    timer.current = setTimeout(() => {
+      setRec(false);
+      set("contexte", (data.contexte ? data.contexte + " " : "") + DICTEE_EXEMPLE);
+    }, 2600);
+  }
+
+  return (
+    <div style={{ display:"flex", flexDirection:"column", gap:18 }}>
+      <Field label="Identité du défunt">
+        <input className="input" placeholder="Nom et prénom" value={data.nom}
+          onChange={e => set("nom", e.target.value)} />
+      </Field>
+      <div style={{ display:"flex", gap:12 }}>
+        <Field label="Âge"><input className="input" placeholder="88" inputMode="numeric"
+          value={data.age} onChange={e => set("age", e.target.value)} /></Field>
+        <div style={{ flex:1 }}>
+          <div className="field__label" style={{ marginBottom:7 }}>Sexe</div>
+          <ChipGroup options={["F", "H"]} value={data.sexe} onChange={v => set("sexe", v)} />
+        </div>
+      </div>
+
+      <Field label="Qui a appelé ?">
+        <ChipGroup options={["Famille","SAMU","Médecin traitant","EHPAD","Forces de l'ordre"]}
+          value={data.appelant} onChange={v => set("appelant", v)} />
+      </Field>
+
+      <Field label="Heure d'appel">
+        <div style={{ display:"flex", gap:10 }}>
+          <input className="input mono" placeholder="--:--" style={{ flex:1 }}
+            value={data.heureAppel} onChange={e => set("heureAppel", e.target.value)} />
+          <button className="btn btn--ghost" style={{ width:"auto", padding:"0 18px", minHeight:48 }}
+            onClick={() => set("heureAppel", nowHM())}>
+            <Icon name="clock" size={17} stroke={1.9} />Maintenant</button>
+        </div>
+      </Field>
+
+      <Field label="Contexte de l'intervention">
+        <textarea className="textarea" rows={4} placeholder="Décrivez les circonstances…"
+          value={data.contexte} onChange={e => set("contexte", e.target.value)} />
+        <div onClick={toggleRec} style={{ display:"flex", alignItems:"center", gap:12, marginTop:4,
+          padding:"10px 14px", borderRadius:12, cursor:"pointer", transition:"all .2s ease",
+          background: rec ? "var(--gold-bg)" : "var(--paper-2)",
+          border:"1.5px solid", borderColor: rec ? "var(--gold-line)" : "transparent" }}>
+          <div style={{ width:40, height:40, flex:"0 0 40px", borderRadius:"50%",
+            background: rec ? "var(--gold-deep)" : "var(--ink)", display:"flex",
+            alignItems:"center", justifyContent:"center", transition:"all .2s ease",
+            boxShadow: rec ? "0 0 0 6px oklch(0.66 0.085 74 / 0.18)" : "none" }}>
+            <Icon name="mic" size={19} color="#fff" stroke={1.9} />
+          </div>
+          {rec
+            ? <><Waveform active={true} /><span style={{ fontSize:12.5, color:"var(--gold-deep)", fontWeight:600, marginLeft:"auto" }}>Écoute…</span></>
+            : <div style={{ fontSize:14, fontWeight:600, color:"var(--ink-soft)" }}>Dictée vocale</div>}
+        </div>
+      </Field>
+    </div>
+  );
+}
+
+/* ============ ÉTAPE 3 — Examen clinique ============ */
+function CheckGroup({ title, sub, items, data, set }) {
+  return (
+    <div className="card" style={{ padding:"6px 14px 8px" }}>
+      <div style={{ padding:"12px 4px 4px" }}>
+        <div style={{ fontFamily:"var(--serif)", fontSize:16, fontWeight:600 }}>{title}</div>
+        <div style={{ fontSize:12, color:"var(--ink-faint)", marginTop:2 }}>{sub}</div>
+      </div>
+      {items.map(([k, label], i) => (
+        <div key={k} style={{ borderTop: i ? "1px solid var(--line-soft)" : "none" }}>
+          <Check on={!!data[k]} onChange={v => set(k, v)} label={label} />
+        </div>
+      ))}
+    </div>
+  );
+}
+function StepExamen({ data, set }) {
+  return (
+    <div style={{ display:"flex", flexDirection:"column", gap:16 }}>
+      <p style={{ fontSize:14, color:"var(--ink-soft)", lineHeight:1.5 }}>
+        Cochez les éléments constatés lors de l'examen du corps.
+      </p>
+      <CheckGroup title="Signes négatifs de vie" sub="Absence de fonctions vitales"
+        items={[["conscience","Absence de conscience"],["respiration","Absence de respiration et de pouls"],["reflexes","Pupilles fixes · aucun réflexe"]]}
+        data={data} set={set} />
+      <CheckGroup title="Signes positifs de la mort" sub="Signes cadavériques constatés"
+        items={[["rigidite","Rigidité cadavérique"],["lividites","Lividités"],["refroidissement","Refroidissement du corps"]]}
+        data={data} set={set} />
+    </div>
+  );
+}
+
+/* ============ ÉTAPE 4 — Datation ============ */
+const DATATION = [
+  ["lt2", "Moins de 2 h", "Corps chaud et souple"],
+  ["6-12", "6 à 12 h", "Tiède, rigide · lividités effaçables"],
+  ["12-24", "12 à 24 h", "Froid, rigide · lividités immuables"],
+  ["gt36", "Plus de 36 h", "Froid sans rigidité · taches abdominales"],
+];
+function StepDatation({ data, set }) {
+  return (
+    <div style={{ display:"flex", flexDirection:"column", gap:16 }}>
+      <p style={{ fontSize:14, color:"var(--ink-soft)", lineHeight:1.5 }}>
+        Estimez l'ancienneté du décès d'après les signes observés.
+      </p>
+      <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:10 }}>
+        {DATATION.map(([k, t, sub]) => {
+          const on = data.fourchette === k;
+          return (
+            <div key={k} onClick={() => set("fourchette", k)} style={{
+              padding:"15px 13px", borderRadius:16, cursor:"pointer", minHeight:104,
+              border:"2px solid", borderColor: on ? "var(--gold-deep)" : "var(--line)",
+              background: on ? "var(--gold-bg)" : "var(--card)", transition:"all .15s ease",
+              boxShadow: on ? "var(--shadow-sm)" : "none" }}>
+              <div style={{ fontFamily:"var(--serif)", fontSize:18, fontWeight:600,
+                color: on ? "var(--gold-deep)" : "var(--ink)" }}>{t}</div>
+              <div style={{ fontSize:12, color:"var(--ink-soft)", marginTop:6, lineHeight:1.4 }}>{sub}</div>
+            </div>
+          );
+        })}
+      </div>
+      <div style={{ display:"flex", gap:12 }}>
+        <Field label="Heure constatée">
+          <input className="input mono" placeholder="--:--" value={data.heureConstatee}
+            onChange={e => set("heureConstatee", e.target.value)} /></Field>
+        <Field label="Heure estimée du décès">
+          <input className="input mono" placeholder="--:--" value={data.heureEstimee}
+            onChange={e => set("heureEstimee", e.target.value)} /></Field>
+      </div>
+    </div>
+  );
+}
+
+/* ============ ÉTAPE 5 — Décision ============ */
+function StepDecision({ data, set }) {
+  const opts = [
+    ["certifie", "doc", "J'établis le certificat", "Saisie ensuite dans CertDc", "var(--green)", "var(--green-deep)", "var(--green-bg)"],
+    ["refus", "phone", "Je ne certifie pas", "Doute ou obstacle médico-légal — appel SAMU / forces de l'ordre tracé", "var(--red)", "var(--red-deep)", "var(--red-bg)"],
+  ];
+  return (
+    <div style={{ display:"flex", flexDirection:"column", gap:14 }}>
+      {opts.map(([k, icon, t, sub, c, cd, bg]) => {
+        const on = data.decision === k;
+        return (
+          <div key={k} onClick={() => set("decision", k)} style={{
+            padding:"17px 16px", borderRadius:18, cursor:"pointer", display:"flex", gap:14, alignItems:"flex-start",
+            border:"2px solid", borderColor: on ? cd : "var(--line)",
+            background: on ? bg : "var(--card)", transition:"all .15s ease" }}>
+            <div style={{ width:42, height:42, flex:"0 0 42px", borderRadius:12,
+              background: on ? cd : "var(--paper-2)", display:"flex", alignItems:"center", justifyContent:"center" }}>
+              <Icon name={icon} size={21} color={on ? "#fff" : "var(--ink-faint)"} stroke={1.8} />
+            </div>
+            <div style={{ flex:1 }}>
+              <div style={{ fontSize:16, fontWeight:700, color: on ? cd : "var(--ink)" }}>{t}</div>
+              <div style={{ fontSize:13, color:"var(--ink-soft)", marginTop:3, lineHeight:1.4 }}>{sub}</div>
+            </div>
+          </div>
+        );
+      })}
+
+      {data.decision === "certifie" && (
+        <div className="card rise" style={{ padding:"16px", display:"flex", flexDirection:"column", gap:14 }}>
+          <div style={{ fontFamily:"var(--serif)", fontSize:15, fontWeight:600 }}>Enchaînement des causes</div>
+          <Field label="Cause immédiate"><input className="input" placeholder="ex. arrêt cardio-respiratoire"
+            value={data.cImmediate} onChange={e => set("cImmediate", e.target.value)} /></Field>
+          <Field label="Causes interposées"><input className="input" placeholder="ex. œdème aigu du poumon"
+            value={data.cInterposees} onChange={e => set("cInterposees", e.target.value)} /></Field>
+          <Field label="Cause initiale"><input className="input" placeholder="ex. insuffisance cardiaque chronique"
+            value={data.cInitiale} onChange={e => set("cInitiale", e.target.value)} /></Field>
+        </div>
+      )}
+      {data.decision === "refus" && (
+        <div className="alert rise">
+          <Icon name="alert" size={22} color="var(--red-deep)" stroke={1.9} />
+          <div style={{ fontSize:13.5, color:"var(--ink-soft)", lineHeight:1.5 }}>
+            Le refus et les appels passés (SAMU / forces de l'ordre) seront <b>tracés et scellés</b> dans ce dossier.
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ============ ÉTAPE 6 — Transmissions & récap ============ */
+function RecapRow({ label, value }) {
+  return (
+    <div style={{ display:"flex", justifyContent:"space-between", gap:12, padding:"9px 0",
+      borderTop:"1px solid var(--line-soft)", fontSize:13.5 }}>
+      <span style={{ color:"var(--ink-faint)", flex:"0 0 auto" }}>{label}</span>
+      <span style={{ color:"var(--ink)", fontWeight:600, textAlign:"right" }}>{value || "—"}</span>
+    </div>
+  );
+}
+function StepTransmissions({ data, set }) {
+  const decLabel = data.decision === "certifie" ? "Certificat établi"
+    : data.decision === "refus" ? "Refus · obstacle médico-légal" : "—";
+  return (
+    <div style={{ display:"flex", flexDirection:"column", gap:18 }}>
+      <div className="card" style={{ padding:"6px 14px 8px" }}>
+        <Check on={!!data.tMedecin} onChange={v => set("tMedecin", v)} label="Médecin traitant informé" />
+        <div style={{ borderTop:"1px solid var(--line-soft)" }}>
+          <Check on={!!data.tCertdc} onChange={v => set("tCertdc", v)} label="Certificat saisi dans CertDc" /></div>
+        <div style={{ borderTop:"1px solid var(--line-soft)" }}>
+          <Check on={!!data.tArs} onChange={v => set("tArs", v)} label="À inclure dans la déclaration hebdo ARS" /></div>
+      </div>
+
+      <div className="card" style={{ padding:"16px" }}>
+        <div style={{ fontFamily:"var(--serif)", fontSize:16, fontWeight:600, marginBottom:4 }}>Récapitulatif du dossier</div>
+        <RecapRow label="Défunt" value={data.nom ? `${data.nom}${data.age ? " · "+data.age+" ans":""}` : null} />
+        <RecapRow label="Appelant" value={data.appelant} />
+        <RecapRow label="Heure d'appel" value={data.heureAppel} />
+        <RecapRow label="Datation" value={(DATATION.find(d=>d[0]===data.fourchette)||[])[1]} />
+        <RecapRow label="Heure du décès" value={data.heureEstimee} />
+        <RecapRow label="Décision" value={decLabel} />
+      </div>
+
+      <div style={{ display:"flex", alignItems:"center", gap:9, fontSize:12.5, color:"var(--ink-faint)",
+        padding:"0 4px", lineHeight:1.4 }}>
+        <Icon name="lock" size={16} stroke={1.7} />
+        <span>Le scellement chiffre et horodate le dossier de manière définitive.</span>
+      </div>
+    </div>
+  );
+}
+
+/* ============ WIZARD ============ */
+function Wizard({ onCancel, onSeal }) {
+  const [step, setStep] = useS(0);
+  const [data, setData] = useS({
+    majeur:true, lieu:true, nonSuspect:true,
+    nom:"", age:"", sexe:"F", appelant:"", heureAppel:"", contexte:"",
+    fourchette:"", heureConstatee:"", heureEstimee:"",
+    decision:"", cImmediate:"", cInterposees:"", cInitiale:"",
+    tMedecin:false, tCertdc:false, tArs:false,
+  });
+  const scrollRef = useR(null);
+  const set = (k, v) => setData(d => ({ ...d, [k]: v }));
+
+  useE(() => { if (scrollRef.current) scrollRef.current.scrollTop = 0; }, [step]);
+
+  const last = step === 5;
+  function next() { last ? onSeal(data) : setStep(s => s + 1); }
+  function back() { step === 0 ? onCancel() : setStep(s => s - 1); }
+
+  const STEPS = [StepCompetence, StepIdentite, StepExamen, StepDatation, StepDecision, StepTransmissions][step];
+  const [title, sub] = STEP_TITLES[step];
+
+  return (
+    <div className="screen">
+      {/* En-tête */}
+      <div style={{ padding:"4px 18px 14px", borderBottom:"1px solid var(--line-soft)", background:"var(--paper)" }}>
+        <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", marginBottom:14 }}>
+          <button onClick={back} style={{ background:"none", border:"none", cursor:"pointer", padding:6, margin:-6,
+            display:"flex", alignItems:"center", gap:4, color:"var(--ink-soft)", fontSize:14, fontWeight:600, fontFamily:"var(--sans)" }}>
+            <Icon name="chevL" size={20} stroke={2} />{step === 0 ? "Annuler" : "Précédent"}</button>
+          <div className="eyebrow" style={{ whiteSpace:"nowrap" }}>{sub}</div>
+        </div>
+        <StepBar step={step} total={6} />
+        <h1 style={{ fontSize:24, marginTop:16, padding:"0 4px", letterSpacing:"-0.02em" }}>{title}</h1>
+      </div>
+
+      {/* Contenu */}
+      <div className="scroll" ref={scrollRef} style={{ padding:"18px 18px 120px" }}>
+        <STEPS data={data} set={set} />
+      </div>
+
+      {/* Pied */}
+      <div style={{ position:"absolute", left:0, right:0, bottom:0, padding:"14px 18px 18px",
+        background:"linear-gradient(transparent, var(--paper) 30%)", zIndex:60 }}>
+        {last ? (
+          <button className="btn btn--gold" onClick={next}>
+            <Icon name="seal" size={20} stroke={1.9} />Sceller le dossier</button>
+        ) : (
+          <button className="btn btn--primary" onClick={next}>
+            Continuer<Icon name="chevR" size={19} stroke={2.2} /></button>
+        )}
+      </div>
+    </div>
+  );
+}
+
+Object.assign(window, { Wizard });
+
+</script>
+<script type="text/babel" data-presets="react">
+/* global React, ReactDOM, Home, Wizard, Seal, Icon, SEED_DOSSIERS */
+const { useState: useApp, useEffect: useAppE, useRef: useAppR } = React;
+
+function genEmpreinte() {
+  const d = new Date();
+  const mmdd = `${String(d.getMonth()+1).padStart(2,"0")}${String(d.getDate()).padStart(2,"0")}`;
+  const hex = Array.from({length:4}, () => "0123456789ABCDEF"[Math.floor(Math.random()*16)]).join("");
+  return `SC-2026-${mmdd}-${hex}`;
+}
+function stampDate() {
+  const d = new Date();
+  const p = n => String(n).padStart(2,"0");
+  return `2026-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+
+/* ---------- Overlay scellement ---------- */
+function Sealing({ data, empreinte, onDone }) {
+  const [phase, setPhase] = useApp("stamp"); // stamp -> done
+  useAppE(() => {
+    const t = setTimeout(() => setPhase("done"), 1250);
+    return () => clearTimeout(t);
+  }, []);
+
+  return (
+    <div className="sealing">
+      <div style={{ position:"relative" }}>
+        {phase === "stamp" && (
+          <span style={{ position:"absolute", inset:0, borderRadius:"50%", border:"2px solid oklch(0.7 0.08 75)",
+            animation:"ringPulse 1.1s ease-out forwards" }} />
+        )}
+        <Seal size={176} stamping={true} empreinte={phase === "done" ? empreinte : null} />
+      </div>
+
+      {phase === "done" && (
+        <div className="rise" style={{ marginTop:34, maxWidth:300 }}>
+          <div style={{ display:"inline-flex", alignItems:"center", gap:7, color:"oklch(0.82 0.07 80)",
+            fontSize:12.5, fontWeight:600, letterSpacing:"0.04em", marginBottom:12 }}>
+            <Icon name="lock" size={15} stroke={2} />DOSSIER SCELLÉ
+          </div>
+          <h2 style={{ color:"oklch(0.97 0.012 80)", fontSize:23, lineHeight:1.25, letterSpacing:"-0.01em" }}>
+            {data.decision === "refus" ? "Refus tracé et scellé" : "Constat scellé"}
+          </h2>
+          <p style={{ color:"oklch(0.82 0.01 75)", fontSize:14, lineHeight:1.55, marginTop:12 }}>
+            Chiffré et scellé <b style={{ color:"oklch(0.92 0.01 75)" }}>sur cet appareil</b> · conservé jusqu'en <b style={{ color:"oklch(0.92 0.01 75)" }}>2046</b>.
+          </p>
+          <button className="btn" onClick={onDone} style={{ marginTop:26,
+            background:"oklch(0.97 0.012 80)", color:"var(--ink)" }}>
+            Retour aux dossiers</button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ---------- Application ---------- */
+function App() {
+  const [view, setView] = useApp("home"); // home | wizard
+  const [dossiers, setDossiers] = useApp(SEED_DOSSIERS);
+  const [sealing, setSealing] = useApp(null); // { data, empreinte }
+  const [time, setTime] = useApp("");
+
+  useAppE(() => {
+    const tick = () => {
+      const d = new Date();
+      setTime(`${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`);
+    };
+    tick(); const id = setInterval(tick, 30000); return () => clearInterval(id);
+  }, []);
+
+  function handleSeal(data) {
+    setSealing({ data, empreinte: genEmpreinte() });
+  }
+  function finishSeal() {
+    const { data, empreinte } = sealing;
+    const nd = {
+      id: "n" + Date.now(),
+      nom: data.nom || "Dossier sans nom",
+      age: data.age || "—", sexe: data.sexe,
+      lieu: data.appelant === "EHPAD" ? "EHPAD" : "Domicile",
+      lieuDetail: data.appelant === "EHPAD" ? "Établissement" : "Domicile du défunt",
+      statut: data.decision === "refus" ? "refus" : "certifie",
+      sealAt: stampDate(), empreinte, appelant: data.appelant || "—",
+      note: data.decision === "refus" ? "Obstacle médico-légal — SAMU & forces de l'ordre tracés" : null,
+    };
+    setDossiers(ds => [nd, ...ds]);
+    setSealing(null);
+    setView("home");
+  }
+
+  return (
+    <div className="stage">
+      <div className="device">
+        <div className="device__notch" />
+        <div className="statusbar">
+          <span>{time}</span>
+          <span className="statusbar__r">
+            <svg width="18" height="13" viewBox="0 0 18 13" fill="currentColor"><rect x="0" y="8" width="3" height="5" rx="1"/><rect x="5" y="5" width="3" height="8" rx="1"/><rect x="10" y="2.5" width="3" height="10.5" rx="1"/><rect x="15" y="0" width="3" height="13" rx="1" opacity="0.35"/></svg>
+            <svg width="24" height="13" viewBox="0 0 24 13" fill="none"><rect x="1" y="1" width="19" height="11" rx="3" stroke="currentColor" strokeWidth="1" opacity="0.5"/><rect x="2.5" y="2.5" width="14" height="8" rx="1.5" fill="currentColor"/><rect x="21" y="4.5" width="1.5" height="4" rx="0.75" fill="currentColor" opacity="0.5"/></svg>
+          </span>
+        </div>
+
+        <div style={{ flex:"1 1 auto", position:"relative", overflow:"hidden", display:"flex", flexDirection:"column" }}>
+          {view === "home" && <Home dossiers={dossiers} onNew={() => setView("wizard")} onOpen={() => {}} />}
+          {view === "wizard" && <Wizard onCancel={() => setView("home")} onSeal={handleSeal} />}
+          {sealing && <Sealing data={sealing.data} empreinte={sealing.empreinte} onDone={finishSeal} />}
+        </div>
+      </div>
+
+      <div className="device__caption">ConstatPro · maquette démo · données fictives</div>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+
+</script>
+</body>
+</html>
